@@ -54,6 +54,7 @@ export const mockAssessments = pgTable("mock_assessments", {
   term: text("term").notNull(),
   academicYear: text("academic_year").notNull(),
   scores: text("scores").notNull().default("[0,0,0,0]"),
+  completedMocks: text("completed_mocks").notNull().default("[false,false,false,false]"),
   ...timestamps(),
 }, (table) => [
   uniqueIndex("mock_assessment_scope_idx").on(table.studentCode, table.className, table.subject, table.term, table.academicYear),

@@ -107,9 +107,11 @@ async function initializeDatabase() {
     term TEXT NOT NULL,
     academic_year TEXT NOT NULL,
     scores TEXT DEFAULT '[0,0,0,0]' NOT NULL,
+    completed_mocks TEXT DEFAULT '[false,false,false,false]' NOT NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
   )`;
+  await sql`ALTER TABLE mock_assessments ADD COLUMN IF NOT EXISTS completed_mocks TEXT DEFAULT '[false,false,false,false]' NOT NULL`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS mock_assessment_scope_idx
     ON mock_assessments (student_code, class_name, subject, term, academic_year)`;
   await sql`CREATE TABLE IF NOT EXISTS app_meta (

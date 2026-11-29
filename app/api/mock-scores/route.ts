@@ -22,6 +22,14 @@ function cleanScores(value: unknown) {
   return scores.every((score) => Number.isFinite(score) && score >= 0 && score <= 100) ? scores : null;
 }
 
+function cleanCompleted(value: unknown, scores: number[]) {
+  if (Array.isArray(value) && value.length === 4 && value.every((item) => typeof item === "boolean")) {
+    const flags = value as boolean[];
+    return flags.some(Boolean) ? flags : scores.map((score) => score > 0);
+  }
+  return scores.map((score) => score > 0);
+}
+
 function validScope(className?: string, subject?: string, term?: string, academicYear?: string) {
   return Boolean(className?.startsWith("Basic 9 ") && subject?.trim() && term?.trim() && academicYear?.trim());
 }
@@ -44,8 +52,9 @@ export async function GET(request: Request) {
     return Response.json({ students: roster.map((student) => {
       const record = byStudent.get(student.studentCode);
       let scores = [0, 0, 0, 0];
-      try { if (record) scores = cleanScores(JSON.parse(record.scores)) ?? scores; } catch { /* keep blank scores */ }
-      return { studentCode: student.studentCode, name: student.name, scores };
+      let completedMocks = [false, false, false, false];
+      try { if (record) { scores = cleanScores(JSON.parse(record.scores)) ?? scores; completedMocks = cleanCompleted(JSON.parse(record.completedMocks), scores); } } catch { /* keep blank scores */ }
+      return { studentCode: student.studentCode, name: student.name, scores, completedMocks };
     }) });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Unable to load mock scores." }, { status: 500 });
@@ -54,23 +63,29 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const payload = await request.json() as { className?: string; subject?: string; term?: string; academicYear?: string; subjectPassword?: string; rows?: MockRow[] };
+    const payload = await request.json() as { className?: string; subject?: string; term?: string; academicYear?: string; subjectPassword?: string; selectedMock?: number; rows?: MockRow[] };
     const className = payload.className?.trim();
     const subject = payload.subject?.trim();
     const term = payload.term?.trim();
     const academicYear = payload.academicYear?.trim();
-    if (!validScope(className, subject, term, academicYear) || !payload.rows?.length) return Response.json({ error: "Complete the Basic 9 mock assessment details." }, { status: 400 });
+    if (!validScope(className, subject, term, academicYear) || !payload.rows?.length || !Number.isInteger(payload.selectedMock) || payload.selectedMock! < 0 || payload.selectedMock! > 3) return Response.json({ error: "Complete the Basic 9 mock assessment details." }, { status: 400 });
     await ensureDatabase();
     const db = await getDb();
     if (!await authorised(db, className!, subject!, payload.subjectPassword)) return Response.json({ error: "Enter the correct subject password before saving mock scores." }, { status: 401 });
     const roster = await db.select().from(studentRoster).where(eq(studentRoster.className, className!));
     const studentCodes = new Set(roster.map((student) => student.studentCode));
+    const existingRows = await db.select().from(mockAssessments).where(and(eq(mockAssessments.className, className!), eq(mockAssessments.subject, subject!), eq(mockAssessments.term, term!), eq(mockAssessments.academicYear, academicYear!)));
+    const existingByStudent = new Map(existingRows.map((row) => [row.studentCode, row]));
     for (const row of payload.rows) {
       const scores = cleanScores(row.scores);
       if (!scores || !studentCodes.has(row.studentCode)) continue;
-      await db.insert(mockAssessments).values({ studentCode: row.studentCode, className: className!, subject: subject!, term: term!, academicYear: academicYear!, scores: JSON.stringify(scores), updatedAt: new Date().toISOString() }).onConflictDoUpdate({
+      const existing = existingByStudent.get(row.studentCode);
+      let completedMocks = [false, false, false, false];
+      try { if (existing) completedMocks = cleanCompleted(JSON.parse(existing.completedMocks), cleanScores(JSON.parse(existing.scores)) ?? scores); } catch { /* use blank completion flags */ }
+      completedMocks[payload.selectedMock!] = true;
+      await db.insert(mockAssessments).values({ studentCode: row.studentCode, className: className!, subject: subject!, term: term!, academicYear: academicYear!, scores: JSON.stringify(scores), completedMocks: JSON.stringify(completedMocks), updatedAt: new Date().toISOString() }).onConflictDoUpdate({
         target: [mockAssessments.studentCode, mockAssessments.className, mockAssessments.subject, mockAssessments.term, mockAssessments.academicYear],
-        set: { scores: JSON.stringify(scores), updatedAt: new Date().toISOString() },
+        set: { scores: JSON.stringify(scores), completedMocks: JSON.stringify(completedMocks), updatedAt: new Date().toISOString() },
       });
     }
     return Response.json({ ok: true });
