@@ -132,6 +132,25 @@
 .completion-cell small.in-progress { color:#76570b; background:#faf1d7; }
 .completion-cell small.not-started { color:#6b7280; background:#edf0ef; }
 .score-progress-note { margin:0; color:#718078; font-size:11px; }
+.student-performance-report { display:grid; gap:16px; padding:20px; border:1px solid #dce5e0; border-radius:15px; background:#fff; }
+.level-performance-list { display:grid; gap:18px; }
+.level-performance-card { overflow:hidden; border:1px solid #dce5e0; border-radius:15px; background:#fff; box-shadow:0 7px 22px rgba(7,31,56,.05); }
+.level-performance-card > header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:20px 22px; color:#fff; background:#071f38; }
+.level-performance-card > header > div > span { color:#e6b325; font-size:10px; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+.level-performance-card h3 { margin:4px 0 5px; font-size:19px; }
+.level-performance-card header p { margin:0; color:#c8d8e5; font-size:12px; }
+.best-student-badge { min-width:130px; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:1px 9px; padding:10px 13px; border:1px solid rgba(230,179,37,.35); border-radius:11px; color:#e6b325; background:rgba(255,255,255,.06); }
+.best-student-badge svg { grid-row:1/3; }.best-student-badge small{color:#c8d8e5;font-size:9px;text-transform:uppercase}.best-student-badge strong{color:#fff;font-size:17px}
+.level-stat-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; padding:16px 20px 12px; }
+.level-stat-grid div { display:grid; gap:3px; padding:12px; border-radius:10px; background:#f5f8f6; }
+.level-stat-grid strong { color:#071f38; font-size:20px; }.level-stat-grid span{color:#718078;font-size:10px}
+.level-stat-grid .pass-stat { background:#eaf6ef; }.level-stat-grid .pass-stat strong{color:#087443}
+.level-stat-grid .fail-stat { background:#fdf0ef; }.level-stat-grid .fail-stat strong{color:#b42318}
+.pass-fail-bar { height:8px; display:flex; margin:0 20px 16px; overflow:hidden; border-radius:999px; background:#e6ebe8; }
+.pass-fail-bar i { display:block; background:#087443; }.pass-fail-bar b{display:block;background:#d84a3d}
+.level-performance-table { border-top:1px solid #e2e9e5; }
+.level-performance-table table { min-width:760px; }
+.level-performance-table td > small { display:block; margin-top:2px; color:#718078; font-size:10px; }
 .review-message { padding:11px 14px; border:1px solid #b9dec9; border-radius:10px; color:#075435; background:#edf8f2; font-size:13px; }
 .review-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
 .review-summary article { display:grid; gap:3px; padding:18px; border:1px solid #dce5e0; border-radius:13px; background:#fff; }
@@ -175,6 +194,9 @@
   .teacher-workspace-hero,.headteacher-banner,.review-card-head,.headteacher-management-head,.score-progress-header { align-items:flex-start; flex-direction:column; }
   .score-progress-summary { grid-template-columns:1fr 1fr; }
   .score-progress-header button { width:100%; justify-content:center; }
+  .level-performance-card > header { align-items:flex-start; flex-direction:column; }
+  .level-stat-grid { grid-template-columns:1fr 1fr; }
+  .level-stat-grid div:last-child { grid-column:1/-1; }
   .review-actions { flex-direction:column; }
   .review-actions button { width:100%; }
 }
