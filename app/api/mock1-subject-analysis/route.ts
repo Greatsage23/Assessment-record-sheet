@@ -42,6 +42,17 @@ export async function GET(request: Request) {
       results.sort((first, second) => second.score - first.score || first.name.localeCompare(second.name));
       const scores = results.map((result) => result.score);
       const graded = results.map((result) => ({ ...result, grade: provisionalStanineGrade(result.score, scores) }));
+      const subjectAverage = average(scores);
+      const individualStudents = graded.map((result, index) => {
+        const differenceFromAverage = subjectAverage === null ? 0 : Math.round((result.score - subjectAverage) * 10) / 10;
+        const standing = result.grade !== null && result.grade <= 3 ? "Excellent" : result.grade !== null && result.grade <= 6 ? "Satisfactory" : "Needs support";
+        return {
+          ...result,
+          position: results.findIndex((student) => student.score === result.score) + 1 || index + 1,
+          differenceFromAverage,
+          standing,
+        };
+      });
       const redScores = results.filter((result) => result.className.endsWith("Red")).map((result) => result.score);
       const blueScores = results.filter((result) => result.className.endsWith("Blue")).map((result) => result.score);
       const gradeDistribution = Array.from({ length: 9 }, (_, index) => graded.filter((result) => result.grade === index + 1).length);
@@ -50,13 +61,14 @@ export async function GET(request: Request) {
         expected: roster.length,
         entered: results.length,
         completionPercentage: roster.length ? Math.round((results.length / roster.length) * 100) : 0,
-        average: average(scores),
+        average: subjectAverage,
         highest: scores.length ? Math.max(...scores) : null,
         lowest: scores.length ? Math.min(...scores) : null,
         redAverage: average(redScores),
         blueAverage: average(blueScores),
         bestStudent: graded[0] ?? null,
         gradeDistribution,
+        students: individualStudents,
       };
     });
     return Response.json({ academicYear, term, studentCount: roster.length, analysis });
