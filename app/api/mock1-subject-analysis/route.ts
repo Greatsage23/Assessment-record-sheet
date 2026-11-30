@@ -71,7 +71,13 @@ export async function GET(request: Request) {
         students: individualStudents,
       };
     });
-    return Response.json({ academicYear, term, studentCount: roster.length, analysis });
+    return Response.json({
+      academicYear,
+      term,
+      studentCount: roster.length,
+      roster: roster.map((student) => ({ studentCode: student.studentCode, name: student.name, className: student.className })),
+      analysis,
+    });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Unable to analyse Mock 1 by subject." }, { status: 500 });
   }

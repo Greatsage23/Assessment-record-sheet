@@ -177,6 +177,16 @@
 .mock-grade-badge,.mock-standing { display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; font-size:9px; font-weight:850; white-space:nowrap; }
 .mock-grade-badge { color:#075435; background:#e5f3eb; }.mock-standing.excellent{color:#075435;background:#dff2e8}.mock-standing.satisfactory{color:#76570b;background:#fff3d4}.mock-standing.needs-support{color:#9b251c;background:#fde9e7}
 .mock-average-difference { font-weight:800; }.mock-average-difference.above{color:#087443}.mock-average-difference.below{color:#b42318}.mock-average-difference.at{color:#66756e}
+.mock-student-matrix-wrap { margin-bottom:18px; overflow:auto; border:1px solid #d8e3dd; border-radius:14px; background:#fff; box-shadow:0 7px 20px rgba(7,31,56,.05); }
+.mock-student-matrix { width:100%; min-width:1540px; border-collapse:separate; border-spacing:0; }
+.mock-student-matrix th { position:sticky; top:0; z-index:2; padding:11px 9px; border-bottom:1px solid #294838; color:#e8f0ec; background:#0d3224; font-size:9px; text-align:center; text-transform:uppercase; }
+.mock-student-matrix th:first-child,.mock-student-matrix td:first-child { position:sticky; left:0; z-index:3; min-width:230px; text-align:left; }
+.mock-student-matrix th:first-child { background:#071f38; }.mock-student-matrix td:first-child{background:#fff}.mock-student-matrix tr:nth-child(even) td:first-child{background:#f7faf8}
+.mock-student-matrix td { padding:10px 9px; border-bottom:1px solid #e6ece9; color:#33483f; background:#fff; font-size:10px; text-align:center; }
+.mock-student-matrix tr:nth-child(even) td { background:#f7faf8; }.mock-student-matrix tbody tr:hover td{background:#edf7f1}
+.mock-student-identity { display:grid; gap:2px; }.mock-student-identity strong{color:#14271f;font-size:11px}.mock-student-identity small{color:#718078;font-size:9px}
+.mock-subject-result { display:grid; gap:2px; }.mock-subject-result b{color:#071f38;font-size:12px}.mock-subject-result small{color:#087443;font-size:8px;font-weight:800}.mock-subject-missing{color:#a2aea8}
+.mock-student-average { font-size:13px; color:#087443; }.mock-matrix-caption{padding:13px 16px;border-bottom:1px solid #e0e8e4;background:#f7faf8}.mock-matrix-caption h3{margin:0 0 3px;color:#071f38;font-size:15px}.mock-matrix-caption p{margin:0;color:#718078;font-size:10px}
 .review-message { padding:11px 14px; border:1px solid #b9dec9; border-radius:10px; color:#075435; background:#edf8f2; font-size:13px; }
 .review-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
 .review-summary article { display:grid; gap:3px; padding:18px; border:1px solid #dce5e0; border-radius:13px; background:#fff; }
