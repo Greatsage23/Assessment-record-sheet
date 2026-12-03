@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     const examinations = await db.select().from(examAssessments).where(like(examAssessments.className, "Basic 9 %"));
     let copied = 0;
     let preserved = 0;
+    let skippedEmpty = 0;
     for (const exam of examinations) {
       const [existing] = await db.select().from(mockAssessments).where(and(
         eq(mockAssessments.studentCode, exam.studentCode),
@@ -38,8 +39,12 @@ export async function POST(request: Request) {
       )).limit(1);
       const scores = fourScores(existing?.scores);
       const completedMocks = fourFlags(existing?.completedMocks);
-      if (existing && (completedMocks[0] || scores[0] > 0)) {
+      if (existing && scores[0] > 0) {
         preserved += 1;
+        continue;
+      }
+      if (exam.rawScore <= 0) {
+        skippedEmpty += 1;
         continue;
       }
       scores[0] = exam.rawScore;
@@ -59,7 +64,7 @@ export async function POST(request: Request) {
       });
       copied += 1;
     }
-    return Response.json({ ok: true, copied, preserved, message: `${copied} Basic 9 examination score${copied === 1 ? "" : "s"} copied to empty Mock 1 entries. ${preserved} existing Mock 1 result${preserved === 1 ? " was" : "s were"} preserved.` });
+    return Response.json({ ok: true, copied, preserved, skippedEmpty, message: `${copied} Basic 9 examination score${copied === 1 ? "" : "s"} copied to empty or zero Mock 1 entries. ${preserved} existing non-zero Mock 1 result${preserved === 1 ? " was" : "s were"} preserved. ${skippedEmpty} examination row${skippedEmpty === 1 ? " has" : "s have"} no score yet.` });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Unable to copy Basic 9 examination scores." }, { status: 500 });
   }
