@@ -1,7 +1,7 @@
 import { and, asc, eq, like } from "drizzle-orm";
 import { ensureDatabase, getDb } from "../../../db";
 import { mockAssessments, studentRoster } from "../../../db/schema";
-import { provisionalStanineGrade } from "../../bece-grading";
+import { earlierBeceGrade } from "../../bece-grading";
 
 const HEADTEACHER_PASSWORD = process.env.HEADTEACHER_PASSWORD || "head";
 
@@ -40,9 +40,8 @@ export async function GET(request: Request) {
       className: student.className,
       mocks: student.mocks.map((scores) => scores.length ? { average: Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10, subjectsRecorded: scores.length, grade: null } : null) as MockResult[],
     }));
-    const cohorts = [0, 1, 2, 3].map((index) => rawStudents.map((student) => student.mocks[index]?.average).filter((score): score is number => typeof score === "number"));
     const students = rawStudents.map((student) => {
-      const mocks = student.mocks.map((result, index) => result ? { ...result, grade: provisionalStanineGrade(result.average, cohorts[index]) } : null);
+      const mocks = student.mocks.map((result) => result ? { ...result, grade: earlierBeceGrade(result.average) } : null);
       const completed = mocks.filter((result): result is NonNullable<MockResult> => Boolean(result));
       const overallAverage = completed.length ? Math.round((completed.reduce((sum, result) => sum + result.average, 0) / completed.length) * 10) / 10 : null;
       return { studentCode: student.studentCode, name: student.name, className: student.className, mocks, overallAverage };

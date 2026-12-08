@@ -1,15 +1,13 @@
-export function provisionalStanineGrade(score: number, cohortScores: number[]) {
-  const valid = cohortScores.filter((value) => Number.isFinite(value));
-  if (!valid.length) return null;
-  const proportionAbove = valid.filter((value) => value > score).length / valid.length;
-  if (proportionAbove < 0.04) return 1;
-  if (proportionAbove < 0.11) return 2;
-  if (proportionAbove < 0.23) return 3;
-  if (proportionAbove < 0.40) return 4;
-  if (proportionAbove < 0.60) return 5;
-  if (proportionAbove < 0.77) return 6;
-  if (proportionAbove < 0.89) return 7;
-  if (proportionAbove < 0.96) return 8;
+export function earlierBeceGrade(score: number, _cohortScores?: number[]) {
+  if (!Number.isFinite(score) || score < 0 || score > 100) return null;
+  if (score >= 80) return 1;
+  if (score >= 70) return 2;
+  if (score >= 65) return 3;
+  if (score >= 60) return 4;
+  if (score >= 55) return 5;
+  if (score >= 50) return 6;
+  if (score >= 40) return 7;
+  if (score >= 35) return 8;
   return 9;
 }
 

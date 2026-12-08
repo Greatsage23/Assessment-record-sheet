@@ -1,7 +1,7 @@
 import { and, asc, eq, like } from "drizzle-orm";
 import { ensureDatabase, getDb } from "../../../db";
 import { mockAssessments, studentRoster } from "../../../db/schema";
-import { provisionalStanineGrade } from "../../bece-grading";
+import { earlierBeceGrade } from "../../bece-grading";
 
 const HEADTEACHER_PASSWORD = process.env.HEADTEACHER_PASSWORD || "head";
 const SUBJECTS = ["English Language", "Mathematics", "Science", "Social Studies", "Computing", "Religious and Moral Education", "Creative Arts and Design", "Career Technology", "Ghanaian Language", "French"];
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       }
       results.sort((first, second) => second.score - first.score || first.name.localeCompare(second.name));
       const scores = results.map((result) => result.score);
-      const graded = results.map((result) => ({ ...result, grade: provisionalStanineGrade(result.score, scores) }));
+      const graded = results.map((result) => ({ ...result, grade: earlierBeceGrade(result.score) }));
       const subjectAverage = average(scores);
       const individualStudents = graded.map((result, index) => {
         const differenceFromAverage = subjectAverage === null ? 0 : Math.round((result.score - subjectAverage) * 10) / 10;
